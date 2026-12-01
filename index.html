@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vestuario · Ropa de grada, sin escudos</title>
+  <meta name="description" content="Ropa de cultura futbolera para el campo, el bar y la pachanga, con guiños para cada afición.">
+  <meta name="theme-color" content="#111110">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icono-180.png">
+  <!-- Vista previa al compartir el enlace (WhatsApp, Instagram, X…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vestuario">
+  <meta property="og:title" content="Vestuario, ropa de grada">
+  <meta property="og:description" content="Ropa de cultura futbolera, sin escudos. Guiños que solo pilla quien es de los tuyos.">
+  <meta property="og:url" content="https://vestuariooficial.github.io/">
+  <meta property="og:image" content="https://vestuariooficial.github.io/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Gloock y Archivo: la web. Anton, Inter y Playfair: solo los carteles del 3D -->
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Gloock&family=Anton&family=Inter:wght@600;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- La prenda de la portada cambia en cada visita (la primera vez, una al azar). Se elige aquí para pedir su foto
+       la primera, antes de que el script la pinte. Mismo orden que PORTADAS en script.js -->
+  <script>
+    (function () {
+      var e = 'img/productos/estampados/', FOTOS = ['capucha-negra-oro', 'capucha-negra-calderon-espalda',
+        'camiseta-negra-noventa-espalda', 'capucha-azul-disfrutad-espalda', 'capucha-negra-cielo-espalda',
+        'camiseta-azul-remuntada-espalda'], n = FOTOS.length, i;
+      try {
+        var antes = localStorage.getItem('vestuario-portada');
+        i = antes === null ? Math.floor(Math.random() * n) : (Number(antes) + 1) % n;
+        localStorage.setItem('vestuario-portada', i);
+      } catch (_) { i = Math.floor(Math.random() * n); }
+      window.PORTADA_I = i;
+      if (!/^#\/(p|e|c|info)\//.test(location.hash)) document.head.insertAdjacentHTML('beforeend',
+        '<link rel="preload" as="image" href="' + e + FOTOS[i] + '.webp" fetchpriority="high">');
+    })();
+  </script>
+</head>
+<body>
+  <div class="topbar" role="banner">
+    <a href="#/" class="logo" aria-label="Vestuario, ir al inicio"><img class="logo-img" src="favicon.svg" alt="" width="34" height="34">Vestuario<span>Est. 2026</span></a>
+    <nav class="topnav" aria-label="Principal">
+      <a href="#/tienda">Tienda</a>
+      <a href="#/c/camisetas" class="topnav-sub">Camisetas</a>
+      <a href="#/c/sudaderas" class="topnav-sub">Sudaderas</a>
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="Abrir carrito">
+        Carrito <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <main id="app"></main>
+
+  <footer class="footer">
+    <nav class="valla" id="valla" aria-label="Todos los diseños"></nav>
+    <p class="footer-mark">Vestuario</p>
+    <div class="footer-cols">
+      <p>Ropa para llevar el fútbol encima.</p>
+      <nav class="footer-links" aria-label="Pie de página">
+        <a href="#/tienda">Tienda</a>
+        <a href="#/c/camisetas">Camisetas</a>
+        <a href="#/c/sudaderas">Sudaderas</a>
+        <a href="#/lista">Lista de espera</a>
+      </nav>
+      <nav class="footer-links" aria-label="Información">
+        <a href="#/info/envios">Envíos y devoluciones</a>
+        <a href="#/info/tallas">Guía de tallas</a>
+        <a href="#/info/condiciones">Condiciones</a>
+        <a href="#/info/privacidad">Privacidad</a>
+        <a href="#/info/aviso-legal">Aviso legal</a>
+      </nav>
+      <nav class="footer-links" id="footerRedes" aria-label="Redes sociales"></nav>
+      <p class="footer-small">Proyecto en pruebas, 2026. No es una tienda oficial de ningún club.</p>
+    </div>
+  </footer>
+
+  <div class="overlay" id="overlay" hidden></div>
+
+  <aside class="cart" id="cart" aria-label="Carrito" aria-hidden="true">
+    <div class="cart-head">
+      <h2>Tu carrito</h2>
+      <button class="icon-btn" id="cartClose" type="button" aria-label="Cerrar carrito">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+      <div class="cart-total"><span>Subtotal</span><strong id="cartTotal">0,00 €</strong></div>
+      <p class="cart-note" id="cartNote"></p>
+      <button class="btn btn-primary btn-block" id="checkoutBtn" type="button">Avisadme cuando abra</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Three.js (gratis, desde CDN y con versión fija) para la tienda en 3D -->
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
