@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Cuentas · Vestuario</title>
+</head>
+<body>
+<!-- Lo lee el panel «Vestuario en directo» (desde la app de Claude). Solo números, nada personal. -->
+<pre id="vg-stats">Cargando…</pre>
+<script>
+(async () => {
+  const NS = 'vestuario-grada';
+  const EVENTOS = ['visitas', 'desde-instagram', 'desde-tiktok', 'clic-instagram', 'clic-tiktok', 'carrito', 'pagar', 'lista', 'compra'];
+  const fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' });
+  const dias = Array.from({ length: 14 }, (_, i) => fmt.format(new Date(Date.now() - (13 - i) * 864e5)));
+  const leer = (k) => fetch(`https://abacus.jasoncameron.dev/get/${NS}/${k}`)
+    .then((r) => (r.status === 404 ? { value: 0 } : r.json())).then((j) => +j.value || 0).catch(() => null);
+  const totales = await Promise.all(EVENTOS.map(leer));
+  const porDia = await Promise.all(dias.map((d) => leer(`visitas-${d.replaceAll('-', '')}`)));
+  const out = {
+    ok: true,
+    at: new Date().toISOString(),
+    totales: Object.fromEntries(EVENTOS.map((e, i) => [e, totales[i]])),
+    visitasPorDia: dias.map((d, i) => ({ dia: d, visitas: porDia[i] })),
+  };
+  document.getElementById('vg-stats').textContent = 'VG-STATS ' + JSON.stringify(out) + ' VG-FIN';
+})();
+</script>
+</body>
+</html>

@@ -96,7 +96,7 @@ export const PAGINAS = {
         <dt>Tus derechos</dt><dd>Puedes pedir ver, corregir o borrar tus datos, o darte de baja, escribiendo a ${contacto()}. Si no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</dd>
       </dl>
       <h2>Cookies</h2>
-      <p>Esta web no usa cookies de publicidad ni de análisis. Solo guarda tu carrito en tu propio navegador (almacenamiento local), que es necesario para que funcione. Las fuentes de letra se cargan desde Google Fonts y las librerías del 3D desde jsDelivr, que reciben tu dirección IP para poder enviarlas.</p>`,
+      <p>Esta web no usa cookies de publicidad ni de análisis. Cuenta de forma anónima las visitas y algunos clics (sin cookies ni datos tuyos) con el contador gratuito Abacus, que recibe tu dirección IP para poder sumarlos. Solo guarda tu carrito en tu propio navegador (almacenamiento local), que es necesario para que funcione. Las fuentes de letra se cargan desde Google Fonts y las librerías del 3D desde jsDelivr, que reciben tu dirección IP para poder enviarlas.</p>`,
   },
   condiciones: {
     titulo: 'Condiciones de compra',
