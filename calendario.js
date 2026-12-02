@@ -16,9 +16,11 @@
 
 export const DIAS_PROXIMO = 7;
 
-// Los 13 diseños de peña: se estrenan con el vídeo «Los 13 diseños» (sáb 5 dic, 12:00)
+// El vídeo «Los 13 diseños» sale el sáb 5 dic, 12:00 (aviso), pero los diseños ya están en la tienda
+// desde el 1 dic (Daniel, 2 dic: «tendría que haber ya diseños, luego sacaremos más»).
+// Los diseños NUEVOS que vengan: una línea con su fecha de estreno y se revelan solos ese día.
 const TRECE = '2026-12-05T12:00';
-const peña = (id, texto) => ({ id, tipo: 'diseño', revela: TRECE, texto });
+const peña = (id, texto) => ({ id, tipo: 'diseño', revela: '2026-12-01T00:00', texto });
 
 export const CALENDARIO = [
   // Avisos de la franja (el último ya revelado es el que se ve)
