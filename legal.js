@@ -10,8 +10,13 @@ export const TIENDA = {
   email: 'vestuariooficial2026@gmail.com',          // correo de contacto (mejor uno solo para la tienda)
   instagram: 'vestuario.grada',   // usuario sin @
   tiktok: 'vestuario.grada',
-  // Lista de espera con Google Forms: dirección «formResponse» y nombre del campo del correo
-  lista: { action: '', campo: '' },
+  // Lista de espera con Google Forms (cuenta de la tienda): dirección «formResponse», campo del correo
+  // y campo «origen» (instagram / tiktok / web, sale de ?o= en el enlace). Respuestas en una hoja de esa cuenta.
+  lista: {
+    action: 'https://docs.google.com/forms/d/e/1FAIpQLSd7RTIb-dub6YNxeaEcM56j76Q3tIFc5os2Ay9Um0BJxXZMLQ/formResponse',
+    campo: 'entry.872914329',
+    origen: 'entry.267302091',
+  },
   envio: 4.95,          // € por pedido
   envioGratis: 80,      // € a partir de los cuales el envío es gratis
 };

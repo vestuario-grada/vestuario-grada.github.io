@@ -1,6 +1,6 @@
 /* =========================================================
    FOTOS DE LAS PRENDAS
-   Recortes de la imagen de muestra de la tienda (img/productos/),
+   Recortes de la imagen de muestra de Daniel (img/productos/),
    hechos con herramientas/recortar.py. Son provisionales: para
    vender hacen falta las fotos del proveedor.
    Todas comparten lienzo (920 × 936), así al cambiar de color

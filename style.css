@@ -709,3 +709,39 @@ html:not(.gl3d):not(.sin3d) .rack-scene .h-art { visibility: hidden; }
 }
 @media (max-width: 900px) { .nov-track { grid-auto-columns: calc((100% - var(--gap)) / 2); } }
 @media (max-width: 640px) { .nov-track { grid-auto-columns: 78%; } .nov-ctrl { display: none; } }
+
+/* =========================================================
+   PRÓXIMAMENTE Y AVISOS (calendario.js)
+   Negro de vestuario y oro de laurel, como los teasers de redes
+   ========================================================= */
+.aviso-franja {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px;
+  padding: 9px var(--gutter); background: #141311; color: #efe6cf; font-size: 14px; text-align: center;
+}
+.aviso-franja a { color: inherit; text-decoration: none; border-bottom: 1px solid #c9a24a; }
+.aviso-franja a:hover { color: #c9a24a; }
+.aviso-cuenta { color: #c9a24a; font-variant-numeric: tabular-nums; }
+.aviso-sim { font-size: 12px; padding: 2px 8px; border: 1px dashed #c9a24a; color: #c9a24a; border-radius: 2px; }
+
+.card-proximo .prox-img {
+  grid-column: 1 / -1; aspect-ratio: 4 / 3.6; margin-bottom: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: #141311; color: #efe6cf; text-align: center;
+  box-shadow: inset 0 0 0 1px #c9a24a33, inset 0 0 0 8px #141311, inset 0 0 0 9px #c9a24a55;
+}
+.card-proximo .prox-img img { width: 64px; height: 64px; }
+.card-proximo .prox-img:hover .prox-kicker { color: #efe6cf; }
+.prox-kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #c9a24a; }
+.prox-cuenta { font-family: 'Gloock', serif; font-size: clamp(20px, 2.2vw, 28px); font-variant-numeric: tabular-nums; }
+.prox-fecha { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
+.proximo { max-width: 1440px; margin: 0 auto clamp(72px, 9vw, 136px); }
+
+.prox-page {
+  max-width: 640px; margin: 0 auto; padding: clamp(40px, 7vw, 96px) var(--gutter);
+  display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+}
+.prox-page .back { align-self: flex-start; }
+.prox-page .prox-cuenta { font-size: clamp(32px, 5vw, 56px); }
+.cards > .card-proximo:first-child .prox-img { aspect-ratio: auto; height: 100%; min-height: 420px; }
+.prox-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: clamp(28px, 3vw, 44px) var(--gap); }
+@media (max-width: 640px) { .cards > .card-proximo:first-child .prox-img { aspect-ratio: 4 / 3.6; height: auto; min-height: 0; } }

@@ -2,6 +2,8 @@
 // portada.js (la fachada dibujada) ya no se usa: la portada es una cubierta con foto
 import { LIENZO, FOTOS, fotoDe, modeloDe, TINTA_NOMBRE, TINTA_HEX, conTinta, tintasDe, espaldaDe, PENAS, esPena, cargaFotos } from './fotos.js';
 import { TIENDA, PAGINAS, ENLACES_INFO, envioTexto } from './legal.js';
+// Lo que se ve y cuándo (al ritmo de las redes): calendario.js
+import { revelado, estadoDe, avisoActual, cuentaAtras, fechaCorta, madrid, ahora, SIMULADA, fechaDe, CALENDARIO } from './calendario.js';
 
 /* =========================================================
    DATOS DE LA TIENDA
@@ -97,6 +99,19 @@ PENA_DATOS.forEach(([d, , , camiseta, sudadera]) => {
 const DISENO_NOMBRE = { amf: 'Against Modern Football', calderon: 'Calderón 1903', ...Object.fromEntries(PENA_DATOS.map(([d, , nombre]) => [d, nombre])) };
 // En qué sección cuelga cada diseño (el orden de aquí es el orden dentro de la sección)
 const DISENO_SECCION = { amf: 'grada', calderon: 'colchoneros', ...Object.fromEntries(PENA_DATOS.map(([d, seccion]) => [d, seccion])) };
+// Calendario: los diseños aún no anunciados en redes se quitan de la tienda (secciones, catálogos, perchas,
+// Novedades, portada y valla salen de DISENO_SECCION). Los que llegan pronto se guardan para la tarjeta «Próximamente».
+const SECCION_DE = { ...DISENO_SECCION };
+const PROXIMO_DISENO = {};   // sección → [diseño, …]
+Object.keys(DISENO_SECCION).forEach((d) => {
+  const st = estadoDe('diseño', d);
+  if (st === 'visible') return;
+  if (st === 'proximo') (PROXIMO_DISENO[DISENO_SECCION[d]] ||= []).push(d);
+  delete DISENO_SECCION[d];
+});
+const fechaDiseno = (d) => fechaDe(CALENDARIO.find((e) => e.tipo === 'diseño' && e.id === d));
+// Un producto se ve si su diseño y él mismo ya están anunciados
+const seVe = (p) => !!p && revelado('producto', p.id) && (!p.diseno || p.diseno in DISENO_SECCION);
 // Corte: se elige en la ficha (de momento hay una sola foto por prenda)
 const FITS = [
   { id: 'slim', name: 'Ceñida', note: 'Sigue la forma del cuerpo.' },
@@ -108,27 +123,31 @@ const fitName = (id) => (FITS.find((f) => f.id === id) || FITS[0]).name;
 // OJO: los motes de afición también pueden ser marcas. Hay que comprobarlos antes de vender.
 // aficion, year y colors son datos para los diseños que aún están por hacer.
 const TEAMS = [
-  { id: 'merengues', name: 'Merengues', aficion: 'merengues', year: 1902, text: 'Blanco de arriba abajo y más copas de las que caben en la vitrina. Aquí cuelgan seis diseños, del viejo Chamartín al 92:48.', colors: ['blanco', 'crema', 'negro'], flag: ['#f4f1ea', '#6b3fa0'],
+  { id: 'merengues', name: 'Merengues', aficion: 'merengues', year: 1902, text: 'Blanco de arriba abajo y más copas de las que caben en la vitrina. Aquí cuelgan seis diseños, del viejo Chamartín al 92:48.', textoAntes: 'Blanco de arriba abajo y más copas de las que caben en la vitrina. Sus diseños se estrenan muy pronto.', colors: ['blanco', 'crema', 'negro'], flag: ['#f4f1ea', '#6b3fa0'],
     look: { wall: 'concrete', signColor: '#efe6d2', fixture: 'wall', spots: true,
       decor: { pieces: ['frame:campeones', 'trophies:big.gold,tall.silver,cup.gold', 'frame:remontada', 'pennant'], colors: ['#f4f1ea', '#1d1d1b', '#c9a45c'] } } },
   { id: 'colchoneros', name: 'Colchoneros', aficion: 'colchoneros', year: 1903, portada: ['crew', 'negro'], text: 'Las rayas rojas y blancas salieron de la tela barata de los colchones, y el mote vino detrás. Aquí cuelga el Calderón 1903, para los que todavía bajan al río a mirar dónde estaba.', colors: ['rojo', 'blanco', 'marino'], flag: ['#b3262d', '#f4f1ea'],
     look: { wall: 'brick', signColor: '#efe6d2',
       decor: { pieces: ['frame:noche', 'boots', 'frame:ultimo', 'trophies:cup.silver,ball', 'scarf'], colors: ['#b3262d', '#f4f1ea', '#1f2a44'], bunting: true } } },
-  { id: 'cules', name: 'Culés', aficion: 'culés', year: 1899, text: 'El mote se lo puso una tapia: desde la calle solo se veían los culos de los que miraban el partido sentados encima. Aquí cuelgan cinco diseños para hacer penya.', colors: ['azul', 'granate', 'amarillo'], flag: ['#1d3f8f', '#7c2233'],
+  { id: 'cules', name: 'Culés', aficion: 'culés', year: 1899, text: 'El mote se lo puso una tapia: desde la calle solo se veían los culos de los que miraban el partido sentados encima. Aquí cuelgan cinco diseños para hacer penya.', textoAntes: 'El mote se lo puso una tapia: desde la calle solo se veían los culos de los que miraban el partido sentados encima. Sus diseños se estrenan muy pronto.', colors: ['azul', 'granate', 'amarillo'], flag: ['#1d3f8f', '#7c2233'],
     look: { wall: 'slats', signColor: '#c9a45c', fixture: 'wall',
       decor: { pieces: ['trophies:cup.gold,big.gold,cup.gold', 'frame:olimpico', 'frame:chilena', 'pennant'], colors: ['#1d3f8f', '#7c2233', '#e8b923'], bunting: true } } },
-  // Internacional, quitada de momento (2026-12-01). Para recuperarla: quitar el /* */ y retocar el texto de la alineación.
+  // Internacional, quitada de momento (Daniel, 2026-12-01). Para recuperarla: quitar el /* */ y retocar el texto de la alineación.
   /* { id: 'internacional', name: 'Internacional', text: 'Para los que se van detrás de su equipo: maleta, andén y el panel de salidas en una noche de Copa.', colors: ['negro', 'gris', 'marino'], flag: ['#24302f', '#f2c200'],
     look: { wall: 'tiles', signColor: '#1d1d1b',
       decor: { pieces: ['frame:parada', 'scarf', 'frame:penalti', 'trophies:tall.silver,ball,cup.gold', 'boots'], colors: ['#c8102e', '#151515', '#f2c200', '#1f2a44'], bunting: true } } }, */
-  { id: 'seleccion', name: 'La selección', year: 1920, text: 'Julio, una terraza con bombillas y la tele sacada a la calle para ver a España. Aquí cuelgan dos diseños con sus dos estrellas.', colors: ['rojo', 'amarillo', 'marino'], flag: ['#b3262d', '#f1bf00'],
+  { id: 'seleccion', name: 'La selección', year: 1920, text: 'Julio, una terraza con bombillas y la tele sacada a la calle para ver a España. Aquí cuelgan dos diseños con sus dos estrellas.', textoAntes: 'Julio, una terraza con bombillas y la tele sacada a la calle para ver a España. Sus diseños se estrenan muy pronto.', colors: ['rojo', 'amarillo', 'marino'], flag: ['#b3262d', '#f1bf00'],
     look: { wall: 'panel', signColor: '#f1bf00',
       decor: { pieces: ['frame:campeones', 'scarf', 'trophies:big.gold', 'frame:ultimo'], colors: ['#b3262d', '#f1bf00'], bunting: true } } },
   { id: 'grada', name: 'La grada', text: 'Para los que van al fútbol por el fútbol: cemento frío, bombo y bocadillo en el descanso. Aquí cuelga Against Modern Football.', colors: ['verde', 'negro', 'crema'], flag: ['#1d1d1b', '#f4f1ea'], portada: ['crew', 'blanco'],
     look: { wall: 'concrete', signColor: '#c9a45c', spots: true,
       decor: { pieces: ['frame:noche', 'scarf', 'trophies:ball,cup.silver', 'frame:ultimo', 'pennant'], colors: ['#232321', '#c9a45c', '#f4f1ea'], bunting: true } } },
 ];
+// Calendario: una sección con fecha futura no sale hasta que llega (tipo 'sección' en calendario.js)
+for (let i = TEAMS.length - 1; i >= 0; i--) if (!revelado('sección', TEAMS[i].id)) TEAMS.splice(i, 1);
 const teamById = (id) => TEAMS.find((t) => t.id === id);
+// Mientras sus diseños no se han anunciado, la sección no los describe
+const textoDe = (t) => (t.textoAntes && !disenosDe(t).length ? t.textoAntes : t.text);
 const teamNum = (t) => String(TEAMS.indexOf(t) + 1).padStart(2, '0');
 
 // Lo que se enseña: [producto, cuello]. Cada uno es una foto distinta
@@ -138,7 +157,7 @@ const idDe = (d, prenda) => `${d === 'calderon' ? 'cal' : d}-${prenda}`;
 const modelosDiseno = (d) => tresDe(idDe(d, 'camiseta'), idDe(d, 'sudadera'));
 const disenosDe = (t) => (t ? Object.keys(DISENO_SECCION).filter((d) => DISENO_SECCION[d] === t.id) : []);
 const MODELOS = tresDe('camiseta', 'sudadera');
-const TODOS = [...MODELOS, ...Object.keys(DISENO_SECCION).flatMap(modelosDiseno)];
+const TODOS = [...MODELOS, ...Object.keys(DISENO_SECCION).flatMap(modelosDiseno)].filter(([p]) => seVe(p));
 // Cada sección enseña sus diseños; la que no tiene ninguno, los lisos
 const modelosDe = (t) => { const ds = disenosDe(t); return ds.length ? ds.flatMap(modelosDiseno) : MODELOS; };
 
@@ -911,7 +930,7 @@ function cubbiesMarkup() {
       </a>`).join('');
 }
 
-// Las taquillas 3D de la portada están guardadas: TAQUILLAS = true las vuelve a enseñar (2026-11-30)
+// Las taquillas 3D de la portada están guardadas: TAQUILLAS = true las vuelve a enseñar (Daniel, 2026-11-30)
 const TAQUILLAS = false;
 function mountLockers(scene) {
   const cubbyEls = $$('.cubby', scene);
@@ -950,15 +969,17 @@ function mountLockers(scene) {
 // vez, una al azar) y, si no se ha pedido reducir movimiento, pasa sola a la siguiente cada 7 s.
 // [producto, color, cuello, tinta, de espaldas]. OJO: index.html precarga la foto elegida con su lista
 // PORTADA_FOTOS, en este mismo orden; si cambias algo aquí, cámbialo también allí
-const PORTADAS = [
+const PORTADAS_TODAS = [
   ['amf-sudadera', 'negro', 'hood', 'oro', false], ['cal-sudadera', 'negro', 'hood', 'crema', true],
   ['noventa-camiseta', 'negro', '', 'crema', true], ['disfrutad-sudadera', 'azuloscuro', 'hood', 'crema', true],
   ['cielo-sudadera', 'negro', 'hood', 'crema', true], ['remuntada-camiseta', 'azuloscuro', '', 'crema', true],
 ].map(([id, ...resto]) => [productById(id), ...resto]);
-let portadaI = Number.isInteger(window.PORTADA_I) ? window.PORTADA_I % PORTADAS.length : elegirPortada();
+// Solo las prendas ya anunciadas (calendario.js). Si la elegida aún no se ve, empieza por la primera que sí
+const PORTADAS = PORTADAS_TODAS.filter(([p]) => seVe(p));
+let portadaI = Math.max(0, PORTADAS.indexOf(PORTADAS_TODAS[Number.isInteger(window.PORTADA_I) ? window.PORTADA_I % PORTADAS_TODAS.length : elegirPortada()]));
 // Por si index.html no ha elegido (en la vista previa de claude.ai su script de la cabecera no corre)
 function elegirPortada() {
-  const n = PORTADAS.length;
+  const n = PORTADAS_TODAS.length;
   try {
     const antes = localStorage.getItem('vestuario-portada');
     const i = antes === null ? Math.floor(Math.random() * n) : (Number(antes) + 1) % n;
@@ -1010,7 +1031,7 @@ const filaMarkup = (t) => {
   <a class="fila" href="#/e/${t.id}" style="--c1:${t.flag[0]};--c2:${t.flag[1]}" data-src="${srcCatalogo(p, c, o)}" data-srcs="${esc(JSON.stringify(teamRail(t).map(([pp, cc, oo]) => srcCatalogo(pp, cc, oo))))}" data-alt="${esc(titleOf(p, o))}, ${COLORS[c].name.toLowerCase()}">
     <span class="fila-num">${teamNum(t)}</span>
     <span class="fila-name">${esc(t.name)}</span>
-    <span class="fila-text">${esc(t.text)}</span>
+    <span class="fila-text">${esc(textoDe(t))}</span>
     <span class="fila-year">${t.year ? `Desde ${t.year}` : ''}</span>
     <span class="fila-foto" aria-hidden="true">${fotoCatalogo(p, c, o)}</span>
   </a>`;
@@ -1053,11 +1074,12 @@ const NOVEDADES = [
   nov('cibeles-sudadera', 'negro', 'crew', 'crema'), nov('remuntada-camiseta', 'azuloscuro', '', 'crema'), nov('cielo-sudadera', 'negro', 'hood', 'crema'),
   nov('cal-sudadera', 'negro', 'hood', 'crema'), nov('cal-camiseta', 'rojo', '', 'crema'),
   nov('amf-camiseta', 'negro', '', 'oro'), nov('amf-sudadera', 'blanco', 'hood', 'rojo'),
-];
+].filter(([p]) => seVe(p));
+const PENAS_FUERA = Object.keys(PENAS).some((d) => !(d in DISENO_SECCION));
 const novedadesMarkup = () => `
   <div class="novedades" aria-roledescription="carrusel" aria-labelledby="t-nov">
     <div class="nov-head">
-      <div><h2 id="t-nov">Novedades</h2><p class="nov-sub">Llegan las peñas: trece espaldas nuevas para Merengues, Culés y La selección. Siguen colgados el Calderón y Against Modern Football.</p></div>
+      <div><h2 id="t-nov">Novedades</h2><p class="nov-sub">${PENAS_FUERA ? 'Colgados ya: el Calderón y Against Modern Football. Lo siguiente, en la cuenta atrás de aquí abajo.' : 'Llegan las peñas: trece espaldas nuevas para Merengues, Culés y La selección. Siguen colgados el Calderón y Against Modern Football.'}</p></div>
       <div class="nov-ctrl">
         <button type="button" class="nov-btn" data-nov="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button type="button" class="nov-btn" data-nov="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -1132,10 +1154,11 @@ function renderHome(target = null) {
 
     <section class="tienda" id="tienda" aria-labelledby="t-tienda">
       ${novedadesMarkup()}
+      ${proximoMarkup()}
       <div class="alineacion">
         <div class="alin-head">
           <h2 id="t-tienda">La alineación</h2>
-          <p>Cinco secciones, una por afición, y todas con su diseño.</p>
+          <p>${PENAS_FUERA ? `${TEAMS.length === 5 ? 'Cinco' : TEAMS.length} secciones, una por afición. Las que aún no tienen diseño lo estrenan muy pronto.` : 'Cinco secciones, una por afición, y todas con su diseño.'}</p>
         </div>
         <div class="alin-body">
           <div class="filas">${TEAMS.map(filaMarkup).join('')}</div>
@@ -1235,13 +1258,64 @@ app.addEventListener('click', (e) => {
 
 // El catálogo de una sección. Con varios diseños, un bloque por diseño (camiseta y las dos sudaderas)
 function catalogoSeccion(t) {
-  const ds = disenosDe(t);
-  if (ds.length < 2) return `<div class="cards">${cardsMarkup(modelosDe(t), t.id, TEAMS.indexOf(t))}</div>`;
-  return ds.map((d, i) => `
+  const ds = disenosDe(t), prox = tarjetasProximo(PROXIMO_DISENO[t.id]);
+  if (ds.length < 2) return `<div class="cards">${prox}${cardsMarkup(modelosDe(t), t.id, TEAMS.indexOf(t))}</div>`;
+  return (prox ? `<div class="cards">${prox}</div>` : '') + ds.map((d, i) => `
         <div class="diseno-grupo">
           <h3>${esc(DISENO_NOMBRE[d])}</h3>
           <div class="cards">${cardsMarkup(modelosDiseno(d), t.id, i)}</div>
         </div>`).join('');
+}
+
+/* ---------- Próximamente: lo que se anuncia en redes en los próximos días (calendario.js) ---------- */
+const tarjetaProximo = (cuando, titulo, sub = '') => `
+  <article class="card card-proximo">
+    <a class="prox-img" href="#/lista" aria-label="${esc(titulo)}: apúntate a la lista">
+      <img src="favicon.svg" alt="" width="72" height="72" loading="lazy">
+      <span class="prox-kicker">Próximamente</span>
+      <span class="prox-cuenta" data-cuenta="${cuando}">${cuentaAtras(cuando)}</span>
+    </a>
+    <span class="card-name">${esc(titulo)}</span>
+    <span class="prox-fecha">${esc(fechaCorta(cuando))}${sub ? ` · ${esc(sub)}` : ''}</span>
+  </article>`;
+// Diseños que aún no se ven, agrupados por fecha: «3 diseños nuevos»
+function tarjetasProximo(disenos = []) {
+  const porFecha = {};
+  disenos.forEach((d) => { (porFecha[fechaDiseno(d)] ||= []).push(d); });
+  return Object.entries(porFecha).sort(([a], [b]) => a - b)
+    .map(([f, ds]) => tarjetaProximo(Number(f), ds.length > 1 ? `${ds.length} diseños nuevos` : 'Un diseño nuevo', 'Te avisamos si estás en la lista')).join('');
+}
+// En el inicio: un bloque con lo que llega, por sección
+function proximoMarkup() {
+  const secciones = TEAMS.filter((t) => PROXIMO_DISENO[t.id]?.length);
+  if (!secciones.length) return '';
+  return `
+    <div class="proximo" aria-labelledby="t-prox">
+      <div class="nov-head"><div><h2 id="t-prox">Próximamente</h2><p class="nov-sub">Se estrena primero en Instagram y TikTok, y a la vez aquí.</p></div></div>
+      <div class="prox-cards">${secciones.map((t) => {
+        const ds = PROXIMO_DISENO[t.id], f = Math.min(...ds.map(fechaDiseno));
+        return tarjetaProximo(f, `${t.name}: ${ds.length > 1 ? `${ds.length} diseños` : 'un diseño'}`);
+      }).join('')}</div>
+    </div>`;
+}
+
+// Ficha de algo que aún no se ha anunciado: si está cerca, cuenta atrás; si no, como si no existiera
+function renderProximo(p) {
+  const e = CALENDARIO.find((x) => x.tipo === 'diseño' && x.id === p.diseno) || CALENDARIO.find((x) => x.tipo === 'producto' && x.id === p.id);
+  if (!e || estadoDe(e.tipo, e.id) !== 'proximo') { renderHome(); return; }
+  const f = fechaDe(e);
+  app.innerHTML = `
+    <section class="prox-page" aria-labelledby="t-prox">
+      <a href="#/tienda" class="back">Volver a la tienda</a>
+      <img src="favicon.svg" alt="" width="96" height="96">
+      <p class="prox-kicker">Próximamente</p>
+      <h1 id="t-prox">Todavía no se puede ver</h1>
+      <p class="prox-cuenta" data-cuenta="${f}">${cuentaAtras(f)}</p>
+      <p>Se estrena el ${esc(fechaCorta(f))}, primero en nuestras redes.</p>
+    </section>
+    ${listaMarkup()}`;
+  mountLista($('#lista', app));
+  titulo('Próximamente');
 }
 
 // 2b) Sección: su rincón de la tienda (dibujo, pared y decoración propias) y su catálogo
@@ -1254,7 +1328,7 @@ function renderTeam(id) {
         <div class="view-head team-head">
           <a href="#/tienda" class="back">Volver a la tienda</a>
           <div class="team-title"><span class="team-num">${teamNum(t)}</span><h1>${esc(t.name)}</h1></div>
-          <p>${t.year ? `Desde ${t.year}. ` : ''}${esc(t.text)}</p>
+          <p>${t.year ? `Desde ${t.year}. ` : ''}${esc(textoDe(t))}</p>
         </div>
         <div class="bufanda" aria-hidden="true"></div>
       </div>
@@ -1276,6 +1350,7 @@ function renderProduct(id, ...args) {
   const viejo = /^(.+)-(camiseta|sudadera)-(cenida|oversize)$/.exec(id || '');
   const p = productById(viejo ? viejo[2] : id);
   if (!p) { renderHome(); return; }
+  if (!seVe(p)) { renderProximo(p); return; }
   const sizes = sizesFor(p);
   let color = p.colors.find((k) => args.includes(k)) || p.colors[0];
   let size = sizes.length === 1 ? sizes[0] : null;
@@ -1470,6 +1545,18 @@ const listaMarkup = () => `
     </form>
   </section>`;
 
+// De qué red llega cada uno: ?o=instagram | tiktok (enlace de la bio). Se recuerda durante la visita.
+const ORIGEN = (() => {
+  const validos = ['instagram', 'tiktok', 'web'];
+  let o = '';
+  try {
+    o = (new URLSearchParams(location.search).get('o') || '').toLowerCase();
+    if (validos.includes(o)) sessionStorage.setItem('vestuario-origen', o);
+    else o = sessionStorage.getItem('vestuario-origen') || '';
+  } catch { /* sin almacenamiento */ }
+  return validos.includes(o) ? o : 'web';
+})();
+
 function mountLista(box) {
   if (!box) return;
   const form = $('form', box), msg = $('.lista-msg', box);
@@ -1480,10 +1567,11 @@ function mountLista(box) {
     msg.classList.remove('lista-error');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { error('Revisa el correo: falta algo.'); return; }
     if (!form.ok.checked) { error('Marca la casilla de la privacidad para apuntarte.'); return; }
-    const { action, campo } = TIENDA.lista;
+    const { action, campo, origen } = TIENDA.lista;
     if (!action || !campo) { msg.textContent = 'La lista abre en unos días. Vuelve pronto.'; return; }
     const datos = new FormData();
     datos.append(campo, email);
+    if (origen) datos.append(origen, ORIGEN);
     try {
       await fetch(action, { method: 'POST', mode: 'no-cors', body: datos });
       form.reset();
@@ -1581,6 +1669,29 @@ $('#checkoutBtn').addEventListener('click', () => {
 $('#cartNote').textContent = `${envioTexto()} Todavía no cobramos: apúntate y te avisamos del primer lanzamiento.`;
 // Redes del pie: solo las que existan
 $('#footerRedes').innerHTML = REDES.filter(([k]) => TIENDA[k]).map(([k, n, url]) => `<a href="${url}${TIENDA[k]}" target="_blank" rel="noopener">${n}</a>`).join('');
+
+// Franja de aviso bajo la barra de arriba: el último aviso del calendario (con cuenta atrás si tiene «hasta»)
+(() => {
+  const a = avisoActual();
+  if (!a && !SIMULADA) return;
+  const hasta = a && a.hasta ? madrid(a.hasta).getTime() : 0;
+  const texto = a ? (a.enlace ? `<a href="${a.enlace}">${esc(a.texto)}</a>` : esc(a.texto)) : '';
+  $('.topbar').insertAdjacentHTML('afterend', `
+    <div class="aviso-franja" role="note">
+      ${texto}${hasta > ahora() ? ` <span class="aviso-cuenta">Cierra en <b data-cuenta="${hasta}">${cuentaAtras(hasta)}</b></span>` : ''}
+      ${SIMULADA ? `<span class="aviso-sim">Simulando ${esc(fechaCorta(ahora()))}</span>` : ''}
+    </div>`);
+})();
+// Un reloj para todas las cuentas atrás. Al llegar a cero se recarga y aparece lo nuevo (salvo simulando)
+setInterval(() => {
+  let fin = false;
+  $$('[data-cuenta]').forEach((el) => {
+    const h = Number(el.dataset.cuenta);
+    el.textContent = cuentaAtras(h);
+    if (h - ahora() <= 0 && h - ahora() > -1500) fin = true;
+  });
+  if (fin && !SIMULADA && !document.hidden) setTimeout(() => location.reload(), 1200);
+}, 1000);
 
 let resizeTimer;
 window.addEventListener('resize', () => {
