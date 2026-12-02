@@ -115,9 +115,11 @@ const seVe = (p) => !!p && revelado('producto', p.id) && (!p.diseno || p.diseno 
 // Corte: se elige en la ficha (de momento hay una sola foto por prenda)
 const FITS = [
   { id: 'slim', name: 'Ceñida', note: 'Sigue la forma del cuerpo.' },
-  { id: 'over', name: 'Oversize', note: 'Holgada y por debajo de la cadera.' },
+  { id: 'over', name: 'Oversize', note: 'Holgada y por debajo de la cadera. +5 €', extra: 5 },   // la prenda oversize cuesta más en Printful (2026-12-02)
 ];
 const fitName = (id) => (FITS.find((f) => f.id === id) || FITS[0]).name;
+// Precio según el corte: el oversize suma su recargo
+const precioDe = (p, fit) => Math.round((p.price + ((FITS.find((f) => f.id === fit) || FITS[0]).extra || 0)) * 100) / 100;
 
 // Secciones de la tienda: cada una con el carácter de una afición (colores, materiales, objetos).
 // OJO: los motes de afición también pueden ser marcas. Hay que comprobarlos antes de vender.
@@ -833,7 +835,7 @@ function changeQty(key, delta) {
 
 function renderCart() {
   const count = cart.reduce((n, i) => n + i.qty, 0);
-  const total = cart.reduce((n, i) => n + i.qty * productById(i.id).price, 0);
+  const total = cart.reduce((n, i) => n + i.qty * precioDe(productById(i.id), i.fit), 0);
   $('#cartCount').textContent = count;
   $('#cartTotal').textContent = fmt.format(total);
   $('#checkoutBtn').disabled = count === 0;
@@ -856,7 +858,7 @@ function renderCart() {
             <button type="button" data-qty="${i.key}" data-d="1" aria-label="Añadir uno">+</button>
           </div>
         </div>
-        <strong class="cart-price">${fmt.format(p.price * i.qty)}</strong>
+        <strong class="cart-price">${fmt.format(precioDe(p, i.fit) * i.qty)}</strong>
       </div>`;
   }).join('');
 }
@@ -1378,7 +1380,7 @@ function renderProduct(id, ...args) {
 
         <div class="product-info">
           <h1 id="pName">${esc(titleOf(p, opt))}</h1>
-          <p class="price">${fmt.format(p.price)}</p>
+          <p class="price" id="pPrice">${fmt.format(precioDe(p, fit))}</p>
           <p class="desc">${esc(p.desc)}</p>
 
           <div class="field">
@@ -1495,6 +1497,7 @@ function renderProduct(id, ...args) {
     fit = b.dataset.fit;
     $$('[data-fit]', app).forEach((x) => x.setAttribute('aria-checked', String(x === b)));
     $('#fitName').textContent = fitName(fit);
+    $('#pPrice').textContent = fmt.format(precioDe(p, fit));
   }));
   $$('.opt[data-opt]', app).forEach((b) => b.addEventListener('click', () => {
     if (opt === b.dataset.opt) return;
