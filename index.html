@@ -27,6 +27,11 @@
   <!-- La prenda de la portada cambia en cada visita (la primera vez, una al azar). Se elige aquí para pedir su foto
        la primera, antes de que el script la pinte. Mismo orden que PORTADAS en script.js -->
   <script>
+    // La bio de Instagram codifica el # del enlace (?o=instagram%23%2Flista): se arregla antes de que lean la dirección
+    (function () {
+      var s = location.search;
+      if (/%23/i.test(s)) { s = decodeURIComponent(s); history.replaceState(null, '', location.pathname + s); }
+    })();
     (function () {
       var e = 'img/productos/estampados/', FOTOS = ['capucha-negra-oro', 'capucha-negra-calderon-espalda',
         'camiseta-negra-noventa-espalda', 'capucha-azul-disfrutad-espalda', 'capucha-negra-cielo-espalda',
