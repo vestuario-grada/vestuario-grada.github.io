@@ -8,8 +8,8 @@ export const TIENDA = {
   nombre: 'Vestuario',
   // Los datos del titular NO van aquí (este archivo es público): están en privado/titular.md
   email: 'vestuariooficial2026@gmail.com',          // correo de contacto (mejor uno solo para la tienda)
-  instagram: '',        // usuario sin @, p. ej. 'vestuario.est2026'
-  tiktok: '',
+  instagram: 'vestuario.grada',   // usuario sin @
+  tiktok: 'vestuario.grada',
   // Lista de espera con Google Forms: dirección «formResponse» y nombre del campo del correo
   lista: { action: '', campo: '' },
   envio: 4.95,          // € por pedido
