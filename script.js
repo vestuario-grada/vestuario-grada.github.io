@@ -36,14 +36,14 @@ const CATEGORIES = [
 ];
 
 const PRODUCTS = [
-  { id: 'camiseta', cat: 'camisetas', type: 'tee', price: 24.99, name: 'Camiseta', colors: ['negro', 'blanco'], desc: 'Lisa, de manga corta y cuello redondo. La que te pones debajo de la bufanda.' },
-  { id: 'sudadera', cat: 'sudaderas', type: 'hoodie', price: 44.99, name: 'Sudadera', colors: ['negro', 'blanco'], desc: 'Lisa, de felpa, con puños y cintura de canalé. Para ir al campo cuando refresca.' },
+  { id: 'camiseta', cat: 'camisetas', type: 'tee', price: 22.99, name: 'Camiseta', colors: ['negro', 'blanco'], desc: 'Lisa, de manga corta y cuello redondo. La que te pones debajo de la bufanda.' },
+  { id: 'sudadera', cat: 'sudaderas', type: 'hoodie', price: 42.99, name: 'Sudadera', colors: ['negro', 'blanco'], desc: 'Lisa, de felpa, con puños y cintura de canalé. Para ir al campo cuando refresca.' },
   // Diseño «Against Modern Football»: solo en La grada y en Novedades
-  { id: 'amf-camiseta', cat: 'camisetas', type: 'tee', diseno: 'amf', price: 24.99, name: 'Camiseta', colors: ['negro', 'blanco'], desc: 'Para los que se acuerdan del balón de cuero y del fútbol del domingo a las cinco. Laurel y balón en el pecho, y nada más.' },
-  { id: 'amf-sudadera', cat: 'sudaderas', type: 'hoodie', diseno: 'amf', price: 44.99, name: 'Sudadera', colors: ['negro', 'blanco'], desc: 'Felpa, puños de canalé y el balón de cuero con su laurel en el pecho. Para los que echan de menos el fútbol del domingo a las cinco.' },
+  { id: 'amf-camiseta', cat: 'camisetas', type: 'tee', diseno: 'amf', price: 22.99, name: 'Camiseta', colors: ['negro', 'blanco'], desc: 'Para los que se acuerdan del balón de cuero y del fútbol del domingo a las cinco. Laurel y balón en el pecho, y nada más.' },
+  { id: 'amf-sudadera', cat: 'sudaderas', type: 'hoodie', diseno: 'amf', price: 42.99, name: 'Sudadera', colors: ['negro', 'blanco'], desc: 'Felpa, puños de canalé y el balón de cuero con su laurel en el pecho. Para los que echan de menos el fútbol del domingo a las cinco.' },
   // Diseño «Calderón 1903»: homenaje al viejo estadio, en Colchoneros y en Novedades
-  { id: 'cal-camiseta', cat: 'camisetas', type: 'tee', diseno: 'calderon', price: 27.99, name: 'Camiseta', colors: ['negro', 'rojo'], desc: 'Delante, un 1903 pequeño con su laurel, a la altura del corazón. Detrás, el Calderón a orillas del Manzanares, «Orgullo de Madrid» y las coordenadas, por si alguien las ha olvidado.' },
-  { id: 'cal-sudadera', cat: 'sudaderas', type: 'hoodie', diseno: 'calderon', price: 47.99, name: 'Sudadera', colors: ['negro', 'rojo'], desc: 'Felpa gorda para las tardes de río. Delante, un 1903 pequeño con su laurel; detrás, el Calderón entero, «Orgullo de Madrid» y las coordenadas del viejo estadio.' },
+  { id: 'cal-camiseta', cat: 'camisetas', type: 'tee', diseno: 'calderon', price: 24.99, name: 'Camiseta', colors: ['negro', 'rojo'], desc: 'Delante, un 1903 pequeño con su laurel, a la altura del corazón. Detrás, el Calderón a orillas del Manzanares, «Orgullo de Madrid» y las coordenadas, por si alguien las ha olvidado.' },
+  { id: 'cal-sudadera', cat: 'sudaderas', type: 'hoodie', diseno: 'calderon', price: 44.99, name: 'Sudadera', colors: ['negro', 'rojo'], desc: 'Felpa gorda para las tardes de río. Delante, un 1903 pequeño con su laurel; detrás, el Calderón entero, «Orgullo de Madrid» y las coordenadas del viejo estadio.' },
 ];
 // Diseños de peña (2026-12-01): [diseño, sección, nombre, texto de la camiseta, texto de la sudadera]
 // OJO antes de vender: la foto de «chamartin» es de origen desconocido y pequeña; «TERCIOS» y «Último Tercio»
@@ -92,8 +92,8 @@ const PENA_DATOS = [
 PENA_DATOS.forEach(([d, , , camiseta, sudadera]) => {
   const colors = ['negro', PENAS[d] === 'barca' ? 'azuloscuro' : 'blanco', ...(PENAS[d] === 'seleccion' ? ['rojo'] : [])];
   PRODUCTS.push(
-    { id: `${d}-camiseta`, cat: 'camisetas', type: 'tee', diseno: d, price: 27.99, name: 'Camiseta', colors, desc: camiseta },
-    { id: `${d}-sudadera`, cat: 'sudaderas', type: 'hoodie', diseno: d, price: 47.99, name: 'Sudadera', colors, desc: sudadera },
+    { id: `${d}-camiseta`, cat: 'camisetas', type: 'tee', diseno: d, price: 24.99, name: 'Camiseta', colors, desc: camiseta },
+    { id: `${d}-sudadera`, cat: 'sudaderas', type: 'hoodie', diseno: d, price: 44.99, name: 'Sudadera', colors, desc: sudadera },
   );
 });
 const DISENO_NOMBRE = { amf: 'Against Modern Football', calderon: 'Calderón 1903', ...Object.fromEntries(PENA_DATOS.map(([d, , nombre]) => [d, nombre])) };
